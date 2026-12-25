@@ -15,6 +15,7 @@
 | JavaScript | 버튼, 스크롤, 폼, GitHub API 동작 |
 | Git / GitHub Pages | 변경 기록 저장과 배포 |
 | VS Code + Live Server | 개발 환경 |
+| Google Fonts | 영어 Poppins, 한글 Noto Sans KR 글꼴 |
 
 ## 2. 폴더 구조
 
