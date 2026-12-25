@@ -1,2 +1,170 @@
-:root { --color-bg: #f0f4ff; }
-body { background-color: var(--color-bg); }
+/* 1. 변수: 색상, 폰트, 간격 */
+:root {
+  --color-bg: #fbf8f1;
+  --color-card: #ffffff;
+  --color-text: #33333b;
+  --color-primary: #2f6f68;
+  --color-on-primary: #ffffff;
+  --color-border: #d8d3c6;
+  --color-error: #c0392b;
+  --font-main: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 48px;
+  --shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="dark"] {
+  --color-bg: #1e2024;
+  --color-card: #2a2d33;
+  --color-text: #f0ede6;
+  --color-primary: #8fd0c7;
+  --color-on-primary: #1e2024;
+  --color-border: #444850;
+  --color-error: #ff8a7a;
+}
+
+/* 2. 기본 (모바일 먼저) */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 70px; }
+body {
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-main);
+  line-height: 1.6;
+  word-break: keep-all;
+  transition: background-color 0.3s, color 0.3s;
+}
+a { color: var(--color-primary); }
+ul { list-style: none; }
+img { max-width: 100%; border-radius: 16px; }
+section { max-width: 1000px; margin: 0 auto; padding: var(--space-lg) var(--space-md); }
+h2 { margin-bottom: var(--space-md); }
+
+/* 3. 네비게이션: Flexbox */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border);
+}
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: var(--space-md);
+}
+.logo { margin-right: auto; font-size: 1.25rem; font-weight: bold; text-decoration: none; }
+.nav-menu { display: none; }
+.nav-menu.active {
+  display: block;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  padding: var(--space-md);
+  background-color: var(--color-card);
+  box-shadow: var(--shadow);
+}
+.nav-menu a { display: block; padding: var(--space-sm); text-decoration: none; }
+.theme-toggle, .hamburger {
+  border: none;
+  background: none;
+  color: var(--color-text);
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+
+/* 4. 버튼과 섹션 */
+.hero { text-align: center; }
+.hero p { margin: var(--space-md) 0; }
+.btn {
+  display: inline-block;
+  margin: var(--space-sm) 0;
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.2s, opacity 0.2s;
+}
+.btn:hover { transform: translateY(-2px); opacity: 0.85; }
+.skill-list { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.skill-list li {
+  padding: 6px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 20px;
+  background-color: var(--color-card);
+}
+
+/* 5. 프로젝트 카드: Grid */
+.project-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-md);
+}
+.card {
+  padding: var(--space-md);
+  border-radius: 12px;
+  background-color: var(--color-card);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s;
+}
+.card:hover { transform: translateY(-6px); }
+
+/* 6. 폼, 푸터, 맨 위로 버튼 */
+.form-group { margin-bottom: var(--space-md); }
+.form-group label { display: block; font-weight: bold; }
+.form-group input, .form-group textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background-color: var(--color-card);
+  color: var(--color-text);
+  font: inherit;
+}
+.error-message { color: var(--color-error); font-size: 0.9rem; }
+.success-message { color: var(--color-primary); font-weight: bold; }
+.footer { padding: var(--space-md); border-top: 1px solid var(--color-border); text-align: center; }
+.scroll-top {
+  display: none;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: 50%;
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+.scroll-top.show { display: block; }
+
+/* 7. 태블릿 */
+@media (min-width: 768px) {
+  .hamburger { display: none; }
+  .nav-menu, .nav-menu.active {
+    display: flex;
+    position: static;
+    width: auto;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .hero { padding: 96px var(--space-md); }
+}
+
+/* 8. 데스크톱 */
+@media (min-width: 1024px) {
+  .hero h1 { font-size: 3rem; }
+  section { padding: 72px var(--space-md); }
+}
