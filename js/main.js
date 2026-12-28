@@ -68,3 +68,43 @@ sections.forEach((section) => {
   section.classList.add('reveal');
   observer.observe(section);
 });
+// ===== 문의 폼 =====
+const form = document.querySelector('#contact-form');
+const successMessage = document.querySelector('#success-message');
+const fields = ['name', 'email', 'message'];
+let errors = {}; // 상태
+
+const getValues = () => Object.fromEntries(new FormData(form));
+
+const validate = ({ name, email, message }) => {
+  const result = {};
+  if (!name.trim()) result.name = '이름을 입력해 주세요.';
+  if (!email.trim()) result.email = '이메일을 입력해 주세요.';
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) result.email = '이메일 형식이 올바르지 않습니다.';
+  if (!message.trim()) result.message = '메시지를 입력해 주세요.';
+  return result;
+};
+
+const renderErrors = () => {
+  fields.forEach((field) => {
+    document.querySelector(`#${field}-error`).textContent = errors[field] || '';
+  });
+};
+
+form.addEventListener('input', (event) => {
+  const field = event.target.name;
+  errors = { ...errors, [field]: validate(getValues())[field] };
+  successMessage.textContent = '';
+  renderErrors();
+});
+
+form.addEventListener('submit', (event) => {
+  event.preventDefault(); // 새로고침 막기
+  errors = validate(getValues());
+  successMessage.textContent = '';
+  renderErrors();
+  if (Object.keys(errors).length === 0) {
+    form.reset();
+    successMessage.textContent = '입력이 확인되었습니다. 감사합니다!';
+  }
+});
