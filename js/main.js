@@ -108,3 +108,53 @@ form.addEventListener('submit', (event) => {
     successMessage.textContent = '입력이 확인되었습니다. 감사합니다!';
   }
 });
+// ===== GitHub 프로젝트 =====
+const GITHUB_ID = 'kungfupanda1017';
+const projectList = document.querySelector('#project-list');
+let projectState = { status: 'loading', repos: [] }; // 상태
+
+const renderProjects = () => {
+  const { status, repos } = projectState;
+
+  if (status === 'loading') {
+    projectList.innerHTML = '<div class="status"><div class="spinner"></div><p>로딩 중...</p></div>';
+  } else if (status === 'error') {
+    projectList.innerHTML = `
+      <div class="status">
+        <p>프로젝트를 불러올 수 없습니다.</p>
+        <button type="button" class="btn retry">다시 시도</button>
+      </div>`;
+  } else if (repos.length === 0) {
+    projectList.innerHTML = '<p class="status">표시할 프로젝트가 없습니다.</p>';
+  } else {
+    projectList.innerHTML = repos.map(({ name, description, html_url, language, stargazers_count }) => `
+      <article class="card">
+        <h3><a href="${html_url}" target="_blank" rel="noopener">${name}</a></h3>
+        <p>${description || '설명이 없습니다.'}</p>
+        <p>${language || '기타'} · ⭐ ${stargazers_count}</p>
+      </article>`).join('');
+  }
+};
+
+const loadProjects = async () => {
+  projectState = { status: 'loading', repos: [] };
+  renderProjects();
+  try {
+    const response = await fetch(`https://api.github.com/users/${GITHUB_ID}/repos?sort=updated&per_page=100`);
+    if (!response.ok) throw new Error(`요청 실패: ${response.status}`);
+    const data = await response.json();
+    // 남의 저장소를 복사한 것(fork)은 빼고 최근 6개만
+    const repos = data.filter((repo) => !repo.fork).slice(0, 6);
+    projectState = { status: 'success', repos };
+  } catch (error) {
+    console.error(error);
+    projectState = { status: 'error', repos: [] };
+  }
+  renderProjects();
+};
+
+projectList.addEventListener('click', (event) => {
+  if (event.target.matches('.retry')) loadProjects();
+});
+
+loadProjects();
