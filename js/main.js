@@ -34,3 +34,37 @@ navLinks.forEach((link) => {
     navMenu.classList.remove('active');
   });
 });
+// ===== 스크롤: 네비게이션 배경색, 맨 위로 버튼 =====
+const header = document.querySelector('.header');
+const scrollTopButton = document.querySelector('.scroll-top');
+const NAV_POINT = 60;
+const TOP_BUTTON_POINT = 300;
+
+const renderScroll = () => {
+  header.classList.toggle('scrolled', window.scrollY >= NAV_POINT);
+  scrollTopButton.classList.toggle('show', window.scrollY >= TOP_BUTTON_POINT);
+};
+
+window.addEventListener('scroll', renderScroll);
+renderScroll();
+
+scrollTopButton.addEventListener('click', () => {
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+
+// ===== 스크롤 애니메이션 =====
+const sections = document.querySelectorAll('main section');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry) => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target); // 한 번 나타나면 그만 지켜보기
+    }
+  });
+}, { threshold: 0.2 });
+
+sections.forEach((section) => {
+  section.classList.add('reveal');
+  observer.observe(section);
+});

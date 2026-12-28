@@ -168,3 +168,16 @@ h2 { margin-bottom: var(--space-md); }
   .hero h1 { font-size: 3rem; }
   section { padding: 72px var(--space-md); }
 }
+/* 9. 스크롤 효과 */
+:root { --color-nav: #dcebe6; }
+[data-theme="dark"] { --color-nav: #33413f; }
+
+.header { transition: background-color 0.3s; }
+.header.scrolled { background-color: var(--color-nav); }
+
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.6s, transform 0.6s;
+}
+.reveal.visible { opacity: 1; transform: none; }
