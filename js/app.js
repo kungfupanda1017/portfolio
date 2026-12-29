@@ -4,8 +4,9 @@ const themeButton = document.querySelector('.theme-toggle');
 // 상태: 저장된 테마가 있으면 쓰고, 없으면 light
 let theme = localStorage.getItem('theme') || 'light';
 
-// 렌더링: 상태를 화면에 반영
+// 렌더링: 상태에 따라 <html>에 dark class를 붙이거나 뗀다
 const renderTheme = () => {
+  document.documentElement.classList.toggle('dark', theme === 'dark');
   document.documentElement.dataset.theme = theme;
   themeButton.textContent = theme === 'dark' ? '☀️' : '🌙';
 };
@@ -111,6 +112,7 @@ form.addEventListener('submit', (event) => {
 // ===== GitHub 프로젝트 =====
 const GITHUB_ID = 'kungfupanda1017';
 const projectList = document.querySelector('#project-list');
+// 상태를 한 객체로 모은 이유: 중앙 관리, status와 repos의 일관성, 리렌더 시점 제어
 let projectState = { status: 'loading', repos: [] }; // 상태
 
 const renderProjects = () => {
@@ -153,6 +155,7 @@ const loadProjects = async () => {
   renderProjects();
 };
 
+// 이벤트 위임: 다시 시도 버튼은 매번 새로 생기므로 부모에 한 번만 등록한다 (중복 등록 방지)
 projectList.addEventListener('click', (event) => {
   if (event.target.matches('.retry')) loadProjects();
 });

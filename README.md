@@ -23,8 +23,10 @@
 portfolio/
 ├── index.html      페이지의 내용과 구조
 ├── README.md       이 문서
-├── css/style.css   디자인
-├── js/main.js      동작
+├── css/
+│   ├── style.css   CSS 진입 파일 (styles.css를 불러온다)
+│   └── styles.css  실제 디자인
+├── js/app.js       동작
 └── images/         이미지
 ```
 
@@ -69,7 +71,56 @@ portfolio/
 
 ---
 
-## 7. 학습 기록
+## 7. 설계 이유
+
+### 파일을 HTML, CSS, JS로 나눈 이유
+
+구조(`index.html`), 디자인(`styles.css`), 동작(`app.js`)을 나누면 고칠 곳을 찾기 쉽고, 하나를 고칠 때 다른 부분에 영향을 적게 준다. 미션 문서의 파일명은 `style.css`이고 사전평가 기준은 `styles.css`여서, HTML이 `style.css`를 연결하고 `style.css`가 `styles.css`를 불러오게 했다.
+
+### 테마를 class로 전환하는 방식
+
+🌙를 누르면 `<html>`에 `dark` class를 붙이거나 뗀다(`classList.toggle`). `dark`가 있으면 CSS 변수의 색이 바뀐다. 미션 요구사항인 `data-theme` 속성도 같은 `theme` 상태로 함께 바꾼다. 선택한 테마는 `localStorage`에 저장한다.
+
+### onclick 대신 addEventListener를 쓴 이유
+
+| 이유 | 설명 | 내 코드 |
+|---|---|---|
+| 역할 분리와 유지보수 | HTML에는 구조만, JS에는 동작만 있어서 고칠 곳이 분명하다 | 모든 이벤트를 `app.js`에서 연결 |
+| 여러 동작 연결 | `onclick`은 나중에 넣은 것이 앞의 것을 덮어쓰지만, `addEventListener`는 한 요소에 여러 개를 연결할 수 있다 | 폼에 `input`과 `submit`을 각각 연결 |
+| 이벤트 위임 | 부모에 한 번만 연결하면 나중에 생기는 자식 버튼의 클릭도 처리한다 | `projectList`에 연결해 "다시 시도" 버튼 처리 |
+| 중복 등록 제어 | 같은 함수를 다시 등록해도 한 번만 등록되고, `removeEventListener`로 뺄 수 있다. 단, 화살표 함수를 매번 새로 만들어 넣으면 다른 함수로 보므로 중복된다 | 렌더링 함수 밖에서 한 번만 등록 |
+
+"다시 시도" 버튼은 에러가 날 때마다 새로 만들어진다. 버튼에 직접 연결하면 매번 다시 등록해야 하므로 부모에 한 번만 연결했다.
+
+### 상태(STATE)를 객체로 모아 관리한 이유
+
+`projectState = { status, repos }`처럼 관련된 값을 한곳에 모았다.
+
+| 이유 | 설명 |
+|---|---|
+| 중앙 관리 | 지금 로딩인지, 성공인지, 에러인지 `projectState` 한 곳만 보면 안다 |
+| 일관성 | `status`와 `repos`를 함께 바꾸므로 "에러인데 예전 카드가 남아 있는" 어긋난 화면을 막는다 |
+| 리렌더 제어 | 상태를 바꾼 뒤 `renderProjects()`를 부를 때만 화면을 다시 그린다. 언제, 왜 화면이 바뀌는지 추적하기 쉽다 |
+
+| 상태 | 바꾸는 이벤트 | 화면을 바꾸는 함수 |
+|---|---|---|
+| `theme` | 🌙 클릭 | `renderTheme()` |
+| `errors` | 폼 입력, 보내기 | `renderErrors()` |
+| `projectState` | 페이지 열기, 다시 시도 클릭 | `renderProjects()` |
+
+### 모바일 퍼스트로 만든 이유
+
+| 이유 | 설명 |
+|---|---|
+| 적응 우선 | 가장 좁은 화면에서 먼저 잘 보이게 하고, 넓어질수록 `min-width`로 배치를 더해 여러 화면에 적응시킨다 |
+| 성능 최적화 | 휴대폰에는 꼭 필요한 기본 스타일만 적용되고, 큰 화면용 스타일을 적용했다가 다시 덮어쓰는 일이 줄어든다 |
+| 진입점 단순화 | 한 줄로 쌓이는 단순한 화면에서 시작하므로, 기본 코드가 짧고 이해하기 쉽다 |
+
+기본(모바일) → 768px(태블릿) → 1024px(데스크톱) 순서로 스타일을 더했다.
+
+---
+
+## 8. 학습 기록
 
 ### 1단계. 폴더 구조와 개발 환경
 
@@ -77,7 +128,7 @@ portfolio/
 
 ```html
 <link rel="stylesheet" href="css/style.css">
-<script src="js/main.js" defer></script>
+<script src="js/app.js" defer></script>
 ```
 
 **이해한 것**
@@ -218,7 +269,7 @@ body { background-color: var(--color-bg); }
 
 ---
 
-## 8. 문제 해결 기록
+## 9. 문제 해결 기록
 
 | 문제 | 원인 | 해결 |
 |---|---|---|
